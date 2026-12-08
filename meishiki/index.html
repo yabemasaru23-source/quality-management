@@ -516,6 +516,18 @@ svg.cycle{width:100%;height:auto;overflow:visible}
 .hist-exp{background:none;border:1px solid var(--ink-line);color:var(--nibi);font-size:.68rem;padding:5px 10px;cursor:pointer;letter-spacing:.08em;font-family:var(--body);font-weight:400}
 .hist-exp:hover{border-color:var(--nibi);color:var(--gofun);opacity:1}
 /* ---- 友だち帳・相関図 ---- */
+.pg-nav{display:flex;gap:8px;margin:22px 0 0}
+.pg-btn{flex:1;background:linear-gradient(180deg,#fffdf8,#ece4d3);border:1px solid #bfb397;border-radius:8px;color:var(--gofun);font-family:var(--display);font-size:.88rem;font-weight:700;letter-spacing:.08em;padding:14px 6px;cursor:pointer;box-shadow:0 4px 0 #b3a789,0 6px 8px rgba(0,0,0,.15);transition:transform .1s,box-shadow .1s}
+.pg-btn.on{background:linear-gradient(180deg,#c98d28,#a87018);border-color:#8a5c12;color:#fff;transform:translateY(4px);box-shadow:inset 0 2px 5px rgba(0,0,0,.3)}
+.pg-guide{font-size:.8rem;line-height:1.9;background:#fbf3e2;border-left:3px solid var(--do);padding:8px 12px;margin:0 0 12px}
+.sk-mode{display:flex;gap:8px;margin:0 0 12px}
+.sk-mode .fb-btn{flex:1}
+.sk-mode .fb-btn.on{background:var(--do);border-color:var(--do);color:#fff}
+.pg-guide ol{margin:2px 0 0;padding-left:1.4em}
+body[data-page="mei"] #hist-wrap,body[data-page="mei"] #sokan{display:none!important}
+body[data-page="fb"] .form,body[data-page="fb"] #result,body[data-page="fb"] #sokan,body[data-page="fb"] .faq-wrap{display:none!important}
+body[data-page="sokan"] .form,body[data-page="sokan"] #result,body[data-page="sokan"] #hist-wrap,body[data-page="sokan"] .faq-wrap{display:none!important}
+@media(max-width:480px){.pg-btn{font-size:.8rem;letter-spacing:.02em;padding:13px 4px}}
 .fb-wrap [hidden],.sokan[hidden],.sokan [hidden]{display:none!important}
 .fb-wrap{margin:28px 0 0;padding:20px 18px 16px;background:var(--ink-panel);border:1px solid var(--ink-line)}
 .fb-head,.sk-head{display:flex;align-items:center;justify-content:space-between;gap:10px;border-bottom:1px solid var(--ink-line);padding-bottom:8px;margin-bottom:12px}
@@ -600,6 +612,7 @@ button.fb-danger{color:var(--ka);border-color:#e3b9b6}
 }
 @media print{
   .sokan{display:none!important}
+  .pg-nav{display:none!important}
   body.print-sokan .sokan{display:block!important;border:none;padding:0;margin:0;background:#fff}
   body.print-sokan #result,body.print-sokan .faq-wrap,body.print-sokan footer,body.print-sokan header,body.print-sokan .form,body.print-sokan #hist-wrap{display:none!important}
   .sk-noprint,#sk-detail{display:none!important}
@@ -682,7 +695,7 @@ footer{margin-top:72px;padding-top:24px;border-top:1px solid var(--ink-line);fon
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
-<body>
+<body data-page="mei">
 <div class="wrap">
 
 <header>
@@ -692,11 +705,18 @@ footer{margin-top:72px;padding-top:24px;border-top:1px solid var(--ink-line);fon
   <p class="lede">完全コンプリート生命哲学　鑑定所</p>
 </header>
 
+<nav class="pg-nav" aria-label="ページの切りかえ">
+  <button type="button" class="pg-btn on" data-page="mei" aria-pressed="true">命式を立てる</button>
+  <button type="button" class="pg-btn" data-page="fb" aria-pressed="false">友だち帳</button>
+  <button type="button" class="pg-btn" data-page="sokan" aria-pressed="false">相関図</button>
+</nav>
+
 <section id="hist-wrap" class="fb-wrap" aria-labelledby="fb-title">
   <div class="fb-head">
     <p class="fb-title" id="fb-title">友 だ ち 帳</p>
     <span class="fb-count" id="fb-count">0人</span>
   </div>
+  <div class="pg-guide"><b>使い方</b><ol><li>「命式を立てる」で生年月日を入れ、「この命式を保存する」を押すと、ここに並びます。</li><li>名前をタップすると、その人の命式・鑑定がすぐに出ます。</li><li>「編集」で、分類（家族・友人など）やメモを変えられます。</li></ol></div>
   <p class="fb-guide" id="fb-guide" hidden></p>
   <div class="fb-tools">
     <input type="search" id="fb-q" placeholder="名前でさがす" aria-label="名前でさがす">
@@ -742,8 +762,13 @@ footer{margin-top:72px;padding-top:24px;border-top:1px solid var(--ink-line);fon
     <p class="sk-title" id="sk-title">相 関 図</p>
     <div class="sk-btns sk-noprint">
       <button type="button" class="fb-btn" id="sk-print">印刷・PDF</button>
-      <button type="button" class="fb-btn" id="sk-close">閉じる</button>
+      <button type="button" class="fb-btn" id="sk-close">友だち帳へ</button>
     </div>
+  </div>
+  <div class="pg-guide sk-noprint"><b>使い方</b><ol><li>友だち帳で、ご自分を分類「自分」にして保存すると、図のまん中に入ります。</li><li>家族や友人を保存すると、自分のまわりに並びます。</li><li>人をタップすると、関係の説明が出ます。そこから命式や相性も見られます。</li><li>「いま占った人と自分」を押すと、最後に命式を立てた人と自分だけの図になります（目の前の方を占うときに）。</li></ol></div>
+  <div class="sk-mode sk-noprint" role="group" aria-label="相関図の見かた">
+    <button type="button" class="fb-btn" data-m="one">いま占った人と自分</button>
+    <button type="button" class="fb-btn on" data-m="all">友だち全員</button>
   </div>
   <p class="sk-note">通変星と日支の縁から見た、関係のくせの目安です。良い悪いではなく、関わり方のヒントとして使ってください。</p>
   <div id="sk-body"></div>
@@ -2859,8 +2884,16 @@ function fbFill(p){
   if($("fCat").value===_fbLoaded.cat&&$("fMemo").value===_fbLoaded.memo){$("fCat").value=FB_DEFAULT_CAT;$("fMemo").value="";}
   _fbLoaded=null;
 }));
+function showPage(pg){ // 上のタブ：命式を立てる／友だち帳／相関図
+  document.body.dataset.page=pg;
+  document.querySelectorAll(".pg-btn").forEach(b=>{const on=b.dataset.page===pg;b.classList.toggle("on",on);b.setAttribute("aria-pressed",on?"true":"false");});
+  $("sokan").hidden=pg!=="sokan";
+  if(pg==="sokan") skRender();
+}
+document.querySelectorAll(".pg-btn").forEach(b=>b.addEventListener("click",()=>{showPage(b.dataset.page);document.querySelector(".pg-nav").scrollIntoView({behavior:"smooth",block:"start"});}));
 function fbOpen(i){ // カードをタップ → 入力欄に入れて命式を立てる
   const a=fbGet(), p=a[i]; if(!fbOk(p)) return;
+  showPage("mei");
   fbFill(p);
   p.seen=new Date().toISOString();
   fbPut(a);
@@ -2892,7 +2925,7 @@ function histSave(){
   fbPut(a);
   _fbLoaded={key:fbFormKey(),cat:entry.cat,memo:entry.memo};
   fbRender();
-  fbMsg((idx>=0?"友だち帳の "+name+" さんを上書きしました":"友だち帳に "+name+" さんを保存しました")+"（分類："+entry.cat+"）");
+  fbMsg((idx>=0?"友だち帳の "+name+" さんを上書きしました":"友だち帳に "+name+" さんを保存しました")+"（分類："+entry.cat+"）。「友だち帳」タブで見られます");
 }
 let _fbEditI=-1;
 function fbEditOpen(i){
@@ -3048,12 +3081,18 @@ function skRel(a,b){ // 日支どうしの縁（アプリの表をそのまま�
 }
 const skCut=(s,n)=>{const a=[...String(s)];return a.length>n?a.slice(0,n-1).join("")+"…":a.join("");};
 let _skSel=null;
+var _skMode="all", _skCur=null;
 function skData(){
   const a=fbGet(), si=fbSelfIdx(a);
   if(si<0) return null;
   const me=a[si], rS=fbMs(me), sG=KAN_G[KAN.indexOf(rS.nikkan)], sShi=SHI[rS.ds];
   const zeroS=FB_GG.filter(g=>!rS.count[g]);
-  const people=fbOrder(a).filter(x=>x.i!==si).map(({p,i})=>{
+  let src=fbOrder(a).filter(x=>x.i!==si);
+  if(_skMode==="one"){ // 友だち帳の並びが変わっても、名前と生年月日で引き直す
+    const j=_skCur?a.findIndex(p=>p.birth===_skCur.p.birth&&fbName(p)===fbName(_skCur.p)):-2;
+    src=(!_skCur||j===si)?[]:[j>=0?{p:a[j],i:j}:{p:_skCur.p,i:-1}];
+  }
+  const people=src.map(({p,i})=>{
     const r=fbMs(p), ts=tsuhen(rS.nikkan,r.nikkan);
     return {p,i,r,ts,ai:SK_AREAS.findIndex(A=>A.stars.includes(ts)),rel:skRel(sShi,SHI[r.ds]),
       g:KAN_G[KAN.indexOf(r.nikkan)],same:r.tcsDay===rS.tcsDay,ho:zeroS.filter(g=>r.count[g]>0)};
@@ -3186,13 +3225,14 @@ function skRender(){
   const W=Math.max(300,Math.min(720,body.clientWidth||640));
   _skW=body.clientWidth;
   body.innerHTML='<div class="sk-svg-wrap">'+skSvg(D,W)+'</div>'+skLegend()
-    +(D.people.length?'':'<p class="fb-empty" style="text-align:center">まだ、自分のほかにだれも入っていません。友だち帳に家族や友人を保存すると、ここに並びます。</p>')
+    +(D.people.length?'':'<p class="fb-empty" style="text-align:center">'+(_skMode==="one"?'いま占った人がいません。「命式を立てる」で相手の生年月日を入れて「命式を立てる」を押すと、その人と自分だけの図になります。':'まだ、自分のほかにだれも入っていません。友だち帳に家族や友人を保存すると、ここに並びます。')+'</p>')
     +'<div id="sk-detail" class="sk-detail" hidden aria-live="polite"></div>'+skTable(D);
   body.querySelectorAll(".sk-node,.sk-table tbody tr").forEach(n=>{
     n.addEventListener("click",()=>skShow(+n.dataset.i));
     n.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();skShow(+n.dataset.i);}});
   });
-  if(_skSel!==null&&D.people.some(x=>x.i===_skSel)) skShow(_skSel,true); else _skSel=null;
+  if(_skMode==="one"&&D.people.length) skShow(D.people[0].i,true);
+  else if(_skSel!==null&&D.people.some(x=>x.i===_skSel)) skShow(_skSel,true); else _skSel=null;
 }
 function skShow(i,quiet){
   const D=skData(), box=$("sk-detail"), x=D&&D.people.find(q=>q.i===i);
@@ -3210,13 +3250,14 @@ function skShow(i,quiet){
     +'<div class="sk-d-btns sk-noprint"><button type="button" class="fb-btn fb-primary" data-act="open">この人の命式を見る</button>'
     +'<button type="button" class="fb-btn" data-act="aisho">自分との相性を見る</button></div>';
   box.hidden=false;
-  box.querySelector('[data-act="open"]').addEventListener("click",()=>fbOpen(i));
-  box.querySelector('[data-act="aisho"]').addEventListener("click",()=>skAisho(i));
+  box.querySelector('[data-act="open"]').addEventListener("click",()=>{if(i<0){showPage("mei");$("result").scrollIntoView({behavior:"smooth",block:"start"});}else fbOpen(i);});
+  box.querySelector('[data-act="aisho"]').addEventListener("click",()=>skAisho(i,i<0?x.p:null));
   if(!quiet) box.scrollIntoView({behavior:"smooth",block:"nearest"});
 }
-function skAisho(i){ // 自分の命式を立て、相性タブに相手を入れて鑑定まで進める
-  const a=fbGet(), si=fbSelfIdx(a), p=a[i];
+function skAisho(i,pp){ // 自分の命式を立て、相性タブに相手を入れて鑑定まで進める
+  const a=fbGet(), si=fbSelfIdx(a), p=pp||a[i];
   if(si<0||!fbOk(p)) return;
+  showPage("mei");
   fbFill(a[si]);
   $("go").click();
   const nm=fbName(p);
@@ -3229,13 +3270,25 @@ function skAisho(i){ // 自分の命式を立て、相性タブに相手を入�
   $("aisho-go").click();
 }
 let _skRz=0, _skW=0;
-$("fb-sokan-open").addEventListener("click",()=>{
-  $("sokan").hidden=false; skRender();
-  $("sokan").scrollIntoView({behavior:"smooth",block:"start"});
+// 「いま占った人」：最後に命式を立てた人（自分は除く）。友だち帳に保存していなくても図に出す（保存はしない）
+$("go").addEventListener("click",()=>{
+  const birth=$("birth").value; if(!birth) return;
+  const vs=$("nameSei").value.trim(), vm=$("nameMei").value.trim(), name=[vs,vm].filter(Boolean).join(" ")||"名前なし";
+  const a=fbGet(), si=fbSelfIdx(a);
+  if(si>=0&&a[si].birth===birth&&fbName(a[si])===name) return;
+  const i=a.findIndex(p=>p.birth===birth&&fbName(p)===name);
+  const p=i>=0?a[i]:{sei:vs,mei:vm,name,birth,hour:$("hour").value,sex:$("sex").value,cat:$("fCat").value||FB_DEFAULT_CAT,memo:$("fMemo").value.trim()};
+  _skCur={p,i:i>=0?i:-1}; _skMode="one"; _skSel=null; skModeBtns();
 });
-$("sk-close").addEventListener("click",()=>{$("sokan").hidden=true;});
+function skModeBtns(){document.querySelectorAll(".sk-mode .fb-btn").forEach(b=>b.classList.toggle("on",b.dataset.m===_skMode));}
+document.querySelectorAll(".sk-mode .fb-btn").forEach(b=>b.addEventListener("click",()=>{_skMode=b.dataset.m;_skSel=null;skModeBtns();skRender();}));
+$("fb-sokan-open").addEventListener("click",()=>{
+  showPage("sokan");
+  document.querySelector(".pg-nav").scrollIntoView({behavior:"smooth",block:"start"});
+});
+$("sk-close").addEventListener("click",()=>showPage("fb"));
 $("sk-print").addEventListener("click",()=>{document.body.classList.add("print-sokan");window.print();});
-window.addEventListener("beforeprint",()=>{if(!$("sokan").hidden&&!$("result").classList.contains("on")) document.body.classList.add("print-sokan");});
+window.addEventListener("beforeprint",()=>{if(document.body.dataset.page==="sokan") document.body.classList.add("print-sokan");});
 window.addEventListener("afterprint",()=>document.body.classList.remove("print-sokan"));
 window.addEventListener("resize",()=>{clearTimeout(_skRz);_skRz=setTimeout(()=>{if($("sokan").hidden)return;if($("sk-body").clientWidth!==_skW)skRender();},200);});
 function drawSeimei(){
