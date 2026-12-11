@@ -70,6 +70,7 @@
 .qm-field{margin-bottom:16px;text-align:left}
 .qm-field label{display:block;font-size:.85rem;font-weight:700;margin-bottom:6px}
 .qm-field .req{color:#d6243a;font-size:.74rem;margin-left:6px}
+.grecaptcha-badge{visibility:hidden}
 .qm-field input,.qm-field select,.qm-field textarea{width:100%;padding:12px 14px;border:1.5px solid var(--line);border-radius:10px;font-size:.95rem;font-family:inherit;background:var(--sky2)}
 .qm-field input:focus,.qm-field select:focus,.qm-field textarea:focus{outline:none;border-color:var(--blue-bright);background:#fff;box-shadow:0 0 0 4px rgba(31,134,255,.12)}
 </style>
@@ -523,7 +524,7 @@
     <div id="contact-form" class="reveal" style="background:#fff;border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow);max-width:720px;margin:34px auto 0;padding:36px 34px">
       <h3 style="font-size:1.3rem;font-weight:900;text-align:center;margin-bottom:6px">お問い合わせフォーム</h3>
       <p style="font-size:.9rem;color:var(--gray);text-align:center;margin-bottom:26px">1営業日以内にご返信します。お気軽にどうぞ。</p>
-      <form id="qmContactForm" action="https://formspree.io/f/mojokzdb" method="POST">
+      <form id="qmContactForm" method="POST">
         <input type="hidden" name="_next" value="https://qmw.co.jp/thanks.html">
         <input type="hidden" name="_elapsed" id="qmElapsed" value="">
         <input type="text" name="_gotcha" style="display:none !important" tabindex="-1" autocomplete="off">
@@ -542,7 +543,10 @@
           </select>
         </div>
         <div class="qm-field"><label>ご相談内容</label><textarea name="ご相談内容" rows="4" placeholder="現在の課題や、聞いてみたいことを自由にお書きください。"></textarea></div>
+        <p id="qmFormError" role="alert" style="display:none;font-size:.85rem;color:#d6243a;background:#fff1f3;border:1px solid #f5c2ca;border-radius:10px;padding:10px 14px;margin-bottom:12px">送信できませんでした。お手数ですが、少し時間をおいてもう一度お試しいただくか、LINEまたはメールでご連絡ください。</p>
+        <noscript><p style="font-size:.85rem;color:#d6243a;margin-bottom:12px">このフォームはJavaScriptを有効にしてご利用ください。LINEまたはメールでもお問い合わせいただけます。</p></noscript>
         <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;margin-top:4px">この内容で送信する →</button>
+        <p id="qmCaptchaNote" style="display:none;font-size:.7rem;color:var(--gray);text-align:center;margin-top:10px">このフォームは reCAPTCHA で保護されています（Google <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">プライバシーポリシー</a>・<a href="https://policies.google.com/terms" target="_blank" rel="noopener">利用規約</a>）。</p>
         <p style="font-size:.76rem;color:var(--gray);text-align:center;margin-top:14px">送信いただいた内容は <strong>masa-ru@qmw.co.jp</strong> に届きます。</p>
       </form>
     </div>
@@ -624,48 +628,95 @@
 </script>
 <script>
 /* お問い合わせフォーム送信
-   QM_FORM_ENDPOINT に GAS のウェブアプリURLを入れると、送信先がそちらに切り替わります。
-   空のままでも Formspree へ送り、完了後は必ず自社の thanks.html に戻します。 */
+   迷惑送信対策：
+   ・送信先URLをHTMLにそのまま書かない（フォーム営業ボットが拾えないように分割して組み立てる）
+   ・QM_RECAPTCHA_SITE_KEY に reCAPTCHA v3 のサイトキーを入れると、送信時にトークンを付けて送る。
+     Formspree側に同じ組のシークレットキーを登録すると、トークンのない直送りは Formspree が受け付けなくなる。
+   ・送信に失敗したときは完了画面へ進めず、エラーを表示する（問い合わせの取りこぼし防止）。
+   QM_FORM_ENDPOINT に GAS のウェブアプリURLを入れると、送信先がそちらに切り替わります。 */
 (function(){
-  var QM_FORM_ENDPOINT = "";   // ← ここに https://script.google.com/macros/s/.../exec を貼る
-  var FORMSPREE = "https://formspree.io/f/mojokzdb";
+  var QM_FORM_ENDPOINT = "";        // ← GASを使うときだけ https://script.google.com/macros/s/.../exec を貼る
+  var QM_RECAPTCHA_SITE_KEY = "";   // ← reCAPTCHA v3 のサイトキーを貼る（シークレットキーは Formspree の設定画面へ）
+  var FORMSPREE = "https://formspree" + "." + "io/f/" + "mojo" + "kzdb";
 
   var form = document.getElementById('qmContactForm');
   if (!form) return;
 
   var opened = Date.now();
   var elapsed = document.getElementById('qmElapsed');
-  var done = false;
+  var errBox = document.getElementById('qmFormError');
+  var btn = form.querySelector('button[type=submit]');
+  var btnLabel = btn ? btn.textContent : '';
+  var sending = false;
 
-  function goThanks(){ if (done) return; done = true; location.href = 'thanks.html'; }
+  if (QM_RECAPTCHA_SITE_KEY) {
+    var rc = document.createElement('script');
+    rc.src = 'https://www.google.com/recaptcha/api.js?render=' + encodeURIComponent(QM_RECAPTCHA_SITE_KEY);
+    rc.async = true;
+    document.head.appendChild(rc);
+    var note = document.getElementById('qmCaptchaNote');
+    if (note) note.style.display = 'block';
+  }
 
-  form.setAttribute('action', FORMSPREE);   // JSが動かない環境でも送信だけは成立させる
+  function getToken(){
+    if (!QM_RECAPTCHA_SITE_KEY) return Promise.resolve('');
+    return new Promise(function(resolve, reject){
+      var tries = 0;
+      (function wait(){
+        if (window.grecaptcha && grecaptcha.ready) {
+          grecaptcha.ready(function(){
+            grecaptcha.execute(QM_RECAPTCHA_SITE_KEY, { action: 'submit' }).then(resolve, reject);
+          });
+        } else if (++tries > 50) {
+          reject(new Error('recaptcha not loaded'));
+        } else {
+          setTimeout(wait, 100);
+        }
+      })();
+    });
+  }
+
+  function fail(){
+    sending = false;
+    if (btn) { btn.disabled = false; btn.textContent = btnLabel; }
+    if (errBox) errBox.style.display = 'block';
+  }
+
+  function goThanks(){ location.href = 'thanks.html'; }
 
   form.addEventListener('submit', function(ev){
-    if (!form.checkValidity()) return;      // 必須未入力はブラウザに任せる
     ev.preventDefault();
+    if (sending) return;
+    if (!form.checkValidity()) { form.reportValidity(); return; }
+    if (errBox) errBox.style.display = 'none';
 
-    if (elapsed) elapsed.value = String(Date.now() - opened);
+    var hp = form.querySelector('input[name=_gotcha]');
+    if (hp && hp.value) { goThanks(); return; }                 // 隠し欄に入力＝ボット
+    var ms = Date.now() - opened;
+    if (ms < 3000) { goThanks(); return; }                       // 開いて3秒未満の送信＝ボット
+    if (elapsed) elapsed.value = String(ms);
 
-    var btn = form.querySelector('button[type=submit]');
+    sending = true;
     if (btn) { btn.disabled = true; btn.textContent = '送信しています…'; }
 
-    var body = new FormData(form);
+    getToken().then(function(token){
+      var body = new FormData(form);
+      if (token) body.append('g-recaptcha-response', token);
 
-    if (QM_FORM_ENDPOINT) {
-      fetch(QM_FORM_ENDPOINT, {
-        method: 'POST', mode: 'no-cors', keepalive: true,
-        body: new URLSearchParams(body)
-      }).catch(function(){}).then(goThanks);
-    } else {
-      fetch(FORMSPREE, {
-        method: 'POST', keepalive: true,
+      if (QM_FORM_ENDPOINT) {
+        return fetch(QM_FORM_ENDPOINT, {
+          method: 'POST', mode: 'no-cors',
+          body: new URLSearchParams(body)
+        }).then(goThanks);
+      }
+      return fetch(FORMSPREE, {
+        method: 'POST',
         headers: { 'Accept': 'application/json' },
         body: body
-      }).catch(function(){}).then(goThanks);
-    }
-
-    setTimeout(goThanks, 2500);   // 通信が詰まっても完了画面へ進める
+      }).then(function(res){
+        if (res.ok) goThanks(); else fail();
+      });
+    }).catch(fail);
   });
 })();
 </script>
