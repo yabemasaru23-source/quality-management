@@ -2744,6 +2744,24 @@ $("print-btn").addEventListener("click",()=>window.print());
 window.addEventListener("beforeprint",()=>document.querySelectorAll("details.nenun-card:not([open])").forEach(d=>{d.open=true;d.dataset.pr="1";}));
 window.addEventListener("afterprint",()=>document.querySelectorAll("details.nenun-card[data-pr]").forEach(d=>{d.open=false;delete d.dataset.pr;}));
 
+// PDFの保存名を「お名前 命式鑑定書」にする（保存名にはページのタイトルが使われるので、印刷のあいだだけ変える）
+const PAGE_TITLE=document.title;
+function pdfTitle(){
+  const clean=t=>String(t||"").replace(/[\\\/:*?"<>|\u0000-\u001f]/g,"").replace(/[\s　]+/g," ").trim();
+  if(document.body.dataset.page==="sokan"){
+    const a=fbGet(), si=fbSelfIdx(a), n=si>=0?clean(fbName(a[si])):"";
+    return (n&&n!=="名前なし"?n+" ":"")+"人間関係相関図";
+  }
+  if(!$("result").classList.contains("on")) return PAGE_TITLE;
+  const n=clean(_nameA);
+  return (n&&n!=="あなた"?n+" ":"")+"命式鑑定書";
+}
+window.addEventListener("beforeprint",()=>{
+  if(window.gtag) gtag("set",{page_title:PAGE_TITLE}); // お名前がアクセス解析に送られないようにする
+  document.title=pdfTitle();
+});
+window.addEventListener("afterprint",()=>{document.title=PAGE_TITLE;});
+
 // ---- 共有 ----
 const SHARE_URL="https://qmw.co.jp/meishiki/";
 function shareText(){
