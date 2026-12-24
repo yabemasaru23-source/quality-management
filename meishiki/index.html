@@ -693,6 +693,16 @@ footer{margin-top:72px;padding-top:24px;border-top:1px solid var(--ink-line);fon
   .tcs{grid-template-columns:1fr}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+/* --- PDF・印刷：枠つきのカードをページの境目で割らない（入りきらないときは次のページへ送る） --- */
+@media print{
+  .kant-card,.aisho-rel,.gokaku-card,.seimei-total,.sub-un-card,.sub-un-grid,.kaisetsu,.sc-wrap,.sc-row,.seimei-detail-block,
+  .zen-lucky-card,.nenun-tcs,.nenun-q,.kant-list li,.mat-step,.eig-note{break-inside:avoid;page-break-inside:avoid}
+  .seimei-detail-head,.kant-title,.kant-heading,.kant-sub-title,.nenun-h,.kando-scene-lbl,.mat-step{break-after:avoid;page-break-after:avoid}
+  p,li{orphans:3;widows:3}
+  .nenun-card-cur{box-shadow:none!important}
+  /* 年運・月運は何ページも続くので、外側の大きな枠は外して、1年・1か月ごとのカードだけにする */
+  .kant-block:has(.nenun-card),.kant-block:has(.getsu-row){border:none!important;padding:0!important;break-inside:auto;page-break-inside:auto}
+}
 </style>
 </head>
 <body data-page="mei">
